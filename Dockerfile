@@ -1,5 +1,5 @@
 FROM node:26-alpine
-RUN apk add --no-cache git ffmpeg libwebp-tools python3 make g++ postgresql16-client
+RUN apk add --no-cache git ffmpeg libwebp-tools python3 make g++ postgresql17-client
 ADD https://codeload.github.com/souravkl11/raganork-md/tar.gz/refs/heads/main /tmp/main.tar.gz
 RUN git clone --depth 1 -b main https://github.com/souravkl11/raganork-md /rgnk
 WORKDIR /rgnk
@@ -11,5 +11,5 @@ COPY custom-menu.cjs /opt/custom-menu.cjs
 RUN node /opt/custom-menu.cjs /rgnk/plugins/commands.js && node --check /rgnk/plugins/commands.js
 ENV AUTO_UPDATE=false
 COPY migration.cjs /opt/migration.cjs
-RUN node --check /opt/migration.cjs && /usr/libexec/postgresql16/pg_dump --version && /usr/libexec/postgresql16/pg_restore --version
+RUN node --check /opt/migration.cjs && /usr/libexec/postgresql17/pg_dump --version && /usr/libexec/postgresql17/pg_restore --version
 CMD ["sh", "-c", "case \"${JARVIS_MIGRATION_MODE:-normal}\" in normal) exec npm start ;; maintenance|copy) exec node /opt/migration.cjs ;; *) exit 1 ;; esac"]
