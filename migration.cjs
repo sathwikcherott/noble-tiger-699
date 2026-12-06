@@ -6,7 +6,7 @@ const os = require("node:os");
 const path = require("node:path");
 const http = require("node:http");
 const mode = process.env.JARVIS_MIGRATION_MODE;
-const bin = "/usr/libexec/postgresql16";
+const bin = "/usr/libexec/postgresql17";
 const ident = s => '"' + s.replace(/"/g, '""') + '"';
 function connection(raw, target) {
   if (!raw) throw Error("Missing database environment variable");
@@ -62,7 +62,7 @@ async function migrate() {
   if(source.PGHOST===target.PGHOST && source.PGDATABASE===target.PGDATABASE) throw Error("Source and destination must differ");
   const sv=Number(await sql(source,"SHOW server_version_num","Source connection"));
   const tv=Number(await sql(target,"SHOW server_version_num","Destination connection"));
-  if(sv<160000||sv>=170000||tv<160000) throw Error("Unexpected database version; review migration tools");
+  if(sv<160000||sv>=170000||tv<170000) throw Error("Expected PostgreSQL 16 source and PostgreSQL 17 or newer destination; review migration tools");
   const rows=await relations(source);
   const dest=await relations(target);
   if(!rows.some(([,k])=>k==="r"||k==="p")) throw Error("Source has no application tables");
